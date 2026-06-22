@@ -1,84 +1,1142 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boas-Vindas — NoCode</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plano de Estudos — Claude Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0e0f11;
+      --surface:    #13151a;
+      --surface2:   #1a1d24;
+      --surface3:   #1f222b;
+      --border:     #23262f;
+      --border-hi:  #343844;
+      --text:       #e3e5eb;
+      --text-dim:   #9ba3b2;
+      --text-muted: #5c6370;
+      --green:      #10b981;
+      --green-dim:  rgba(16,185,129,.1);
     }
+
+    html { scroll-behavior: smooth; }
 
     body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: #fff;
+      overflow-x: hidden;
     }
 
-    .container {
-      text-align: center;
-      padding: 2rem;
-      animation: fadeIn 1s ease-in;
+    /* ── Top progress bar ── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(14,15,17,.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .topbar-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .topbar-track {
+      flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .topbar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, #8b5cf6);
+      border-radius: 2px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+    .topbar-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; font-weight: 500;
+      color: var(--text); min-width: 38px; text-align: right;
     }
 
-    .badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.2);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
-      font-size: 0.85rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      padding: 0.4rem 1rem;
-      border-radius: 999px;
-      margin-bottom: 2rem;
+    /* ── Toast notification ── */
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 300; pointer-events: none;
+      background: var(--surface); border: 1px solid rgba(16,185,129,.35);
+      color: var(--green); border-radius: 10px;
+      padding: 10px 20px; font-size: .83rem; font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+      opacity: 0; transition: opacity .3s ease, transform .3s ease;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    h1 {
-      font-size: clamp(2.5rem, 8vw, 5rem);
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(90deg, #ffffff, #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    /* ── Hero ── */
+    .hero {
+      padding: 108px 24px 52px;
+      max-width: 780px; margin: 0 auto; text-align: center;
+    }
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+      color: #14b8a6; margin-bottom: 18px;
+      opacity: 0; animation: fadeUp .6s ease forwards .1s;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      font-weight: 800; line-height: 1.08; letter-spacing: -.025em;
+      margin-bottom: 22px;
+      opacity: 0; animation: fadeUp .6s ease forwards .2s;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(130deg, #14b8a6 20%, #8b5cf6 80%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-
-    p {
-      font-size: clamp(1rem, 2.5vw, 1.25rem);
-      color: #94a3b8;
-      max-width: 520px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.7;
+    .hero p {
+      color: var(--text-dim); font-size: 1.05rem; line-height: 1.75;
+      max-width: 520px; margin: 0 auto 36px;
+      opacity: 0; animation: fadeUp .6s ease forwards .3s;
+    }
+    .stats {
+      display: flex; justify-content: center; gap: 36px;
+      opacity: 0; animation: fadeUp .6s ease forwards .4s;
+    }
+    .stat-num { display: block; font-size: 1.6rem; font-weight: 700; color: var(--text); }
+    .stat-lbl {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--text-muted);
     }
 
-    .divider {
-      width: 60px;
-      height: 3px;
-      background: linear-gradient(90deg, #3b82f6, #60a5fa);
-      border-radius: 999px;
-      margin: 0 auto;
+    /* ── Timeline ── */
+    .timeline-wrap {
+      max-width: 780px; margin: 0 auto; padding: 0 24px 80px;
+      position: relative;
+    }
+    .timeline-line {
+      position: absolute;
+      left: 51px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom,
+        #14b8a6 0%, #8b5cf6 25%, #f59e0b 50%, #06b6d4 75%, #ec4899 100%);
+      opacity: .2; pointer-events: none;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
+    /* ── Phase card ── */
+    .phase-card {
+      position: relative; margin-bottom: 20px;
+      opacity: 0; transform: translateX(-24px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .phase-card.vis { opacity: 1; transform: translateX(0); }
+
+    /* Timeline node */
+    .phase-node {
+      position: absolute; left: 40px; top: 26px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; z-index: 2;
+      transition: border-color .35s, box-shadow .35s, background .35s;
+    }
+    .phase-card[data-state="available"] .phase-node,
+    .phase-card[data-state="partial"]   .phase-node {
+      border-color: var(--pc);
+      box-shadow: 0 0 0 4px rgba(var(--pc-rgb),.15);
+    }
+    .phase-card[data-state="completed"] .phase-node {
+      background: var(--green); border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(16,185,129,.2); color: #fff;
+    }
+
+    /* Card box */
+    .phase-box {
+      margin-left: 80px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: border-color .35s, box-shadow .35s, opacity .35s;
+    }
+    .phase-card[data-state="available"] .phase-box,
+    .phase-card[data-state="partial"]   .phase-box {
+      border-color: rgba(var(--pc-rgb),.3);
+    }
+    .phase-card[data-state="completed"] .phase-box {
+      border-color: rgba(16,185,129,.3);
+      box-shadow: 0 0 32px rgba(16,185,129,.07);
+    }
+    /* Locked: visually dimmed but NOT pointer-events:none — accordion still works */
+    .phase-card[data-state="locked"] .phase-box { opacity: .55; }
+
+    /* Header row */
+    .phase-hd {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 22px; cursor: pointer; user-select: none;
+      transition: background .2s;
+    }
+    .phase-hd:hover { background: rgba(255,255,255,.025); }
+
+    .phase-icon-wrap {
+      width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; background: rgba(var(--pc-rgb),.12);
+      transition: background .3s;
+    }
+    .phase-card[data-state="locked"] .phase-icon-wrap {
+      background: rgba(107,114,128,.08);
+    }
+
+    .phase-info { flex: 1; min-width: 0; }
+    .phase-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--text-muted); margin-bottom: 3px;
+    }
+    .phase-title { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .phase-sub { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .phase-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    /* Mini progress bar in header */
+    .mini-prog { display: flex; align-items: center; gap: 7px; }
+    .mini-track { width: 52px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .mini-fill {
+      height: 100%; border-radius: 2px; background: var(--pc);
+      transition: width .4s ease;
+    }
+    .phase-card[data-state="completed"] .mini-fill { background: var(--green); }
+    .mini-lbl { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); }
+
+    /* Status pill */
+    .status-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px; letter-spacing: .05em; text-transform: uppercase;
+      padding: 4px 11px; border-radius: 20px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-locked    { background: rgba(107,114,128,.1); color: var(--text-muted); border: 1px solid var(--border); }
+    .pill-available { background: rgba(var(--pc-rgb),.12); color: var(--pc); border: 1px solid rgba(var(--pc-rgb),.2); }
+    .pill-partial   { background: rgba(var(--pc-rgb),.12); color: var(--pc); border: 1px solid rgba(var(--pc-rgb),.2); }
+    .pill-completed { background: var(--green-dim); color: var(--green); border: 1px solid rgba(16,185,129,.22); }
+
+    /* Chevron */
+    .chevron {
+      width: 18px; height: 18px; color: var(--text-muted); flex-shrink: 0;
+      transition: transform .32s cubic-bezier(.4,0,.2,1);
+    }
+    .phase-card.open .chevron { transform: rotate(180deg); }
+
+    /* Accordion body */
+    .phase-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1);
+    }
+    .phase-card.open .phase-body { max-height: 2400px; } /* tall enough for 8 items */
+
+    .phase-body-inner {
+      padding: 0 22px 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .phase-desc {
+      font-size: .85rem; color: var(--text-dim); line-height: 1.75;
+      padding: 16px 0 12px;
+    }
+
+    /* Unlock hint banner (shown inside locked phases) */
+    .unlock-hint {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(107,114,128,.07);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 14px;
+      font-size: .8rem; color: var(--text-muted);
+    }
+    .unlock-hint-icon { font-size: 16px; flex-shrink: 0; }
+    .unlock-hint strong { color: var(--text-dim); }
+
+    /* Checklist */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .cl-item {
+      display: flex; align-items: flex-start; gap: 13px;
+      padding: 13px 15px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface2);
+      cursor: pointer; transition: border-color .2s, background .2s, opacity .2s;
+    }
+    .cl-item:hover:not(.locked-item) {
+      border-color: rgba(var(--pc-rgb),.35);
+      background: rgba(var(--pc-rgb),.05);
+    }
+    .cl-item.done {
+      background: rgba(16,185,129,.05);
+      border-color: rgba(16,185,129,.22);
+    }
+    /* Items inside locked phases appear read-only */
+    .cl-item.locked-item {
+      cursor: default; opacity: .6;
+    }
+
+    .cl-box {
+      width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; margin-top: 1px;
+      border: 2px solid var(--border-hi);
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .cl-item:hover:not(.done):not(.locked-item) .cl-box { border-color: rgba(var(--pc-rgb),.6); }
+    .cl-item.done .cl-box { background: var(--green); border-color: var(--green); }
+    .cl-item.locked-item .cl-box { background: rgba(107,114,128,.08); border-color: var(--border); }
+
+    .cl-check { display: none; color: #fff; }
+    .cl-item.done .cl-check { display: block; }
+
+    /* Tags on items */
+    .cl-tag {
+      font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase;
+      letter-spacing: .06em; padding: 2px 8px; border-radius: 5px; margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    .cl-text { flex: 1; }
+    .cl-title {
+      font-size: .88rem; font-weight: 600; color: var(--text); transition: color .2s;
+    }
+    .cl-item.done .cl-title {
+      color: var(--text-muted);
+      text-decoration: line-through; text-decoration-color: rgba(107,114,128,.4);
+    }
+    .cl-detail {
+      font-size: .77rem; color: var(--text-muted); line-height: 1.58; margin-top: 4px;
+    }
+
+    /* Key concepts list inside detail */
+    .cl-concepts {
+      list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .cl-concepts li {
+      font-size: .74rem; color: var(--text-muted); padding-left: 14px; position: relative;
+    }
+    .cl-concepts li::before {
+      content: '→'; position: absolute; left: 0;
+      color: var(--pc); font-size: 10px; top: 1px;
+    }
+
+    /* Phase progress bar (inside body) */
+    .phase-prog {
+      display: flex; align-items: center; gap: 10px; margin-top: 16px;
+    }
+    .phase-prog-track {
+      flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .phase-prog-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--pc), var(--green));
+      transition: width .4s ease;
+    }
+    .phase-prog-lbl {
+      font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ── Badge ── */
+    .badge-wrap {
+      max-width: 780px; margin: 0 auto;
+      padding: 0 24px 120px; text-align: center;
+      display: none;
+    }
+    .badge-wrap.show { display: block; animation: fadeUp .8s ease forwards; }
+
+    .badge-card {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 18px;
+      padding: 44px 64px;
+      background: var(--surface);
+      border: 1px solid rgba(16,185,129,.3); border-radius: 24px;
+      box-shadow: 0 0 80px rgba(16,185,129,.08), 0 0 140px rgba(139,92,246,.05);
+    }
+    .badge-emoji { font-size: 3.8rem; animation: pulse 2.4s ease infinite; }
+    .badge-title {
+      font-size: 1.7rem; font-weight: 800;
+      background: linear-gradient(135deg, #14b8a6, #8b5cf6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .badge-sub { color: var(--text-dim); font-size: .9rem; }
+    .badge-tag {
+      font-family: 'DM Mono', monospace; font-size: 11px; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--green);
+      background: var(--green-dim); padding: 6px 16px;
+      border-radius: 20px; border: 1px solid rgba(16,185,129,.2);
+    }
+
+    /* ── Reset ── */
+    .reset-btn {
+      position: fixed; bottom: 22px; right: 22px; z-index: 100;
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      color: var(--text-muted); background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 14px; cursor: pointer; transition: all .2s;
+    }
+    .reset-btn:hover { color: var(--text); border-color: var(--border-hi); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
       to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.09); }
+    }
+    @keyframes unlockPop {
+      0%   { transform: scale(.94); opacity: .6; }
+      60%  { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .phase-card.just-unlocked .phase-box { animation: unlockPop .45s ease forwards; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 620px) {
+      .timeline-line { left: 33px; }
+      .phase-node { left: 22px; }
+      .phase-box  { margin-left: 54px; }
+      .phase-hd   { padding: 16px; gap: 12px; }
+      .phase-body-inner { padding: 0 16px 18px; }
+      .stats { gap: 22px; }
+      .badge-card { padding: 32px 28px; }
+      .phase-right .status-pill { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="badge">NoCode</div>
-    <h1>Boas-Vindas!</h1>
-    <p>Estamos felizes em ter você aqui. Prepare-se para aprender, criar e transformar ideias em realidade — sem precisar escrever uma linha de código.</p>
-    <div class="divider"></div>
+
+<!-- Fixed progress bar -->
+<div class="topbar" role="progressbar" aria-label="Progresso geral">
+  <span class="topbar-brand">Progresso</span>
+  <div class="topbar-track"><div class="topbar-fill" id="topFill"></div></div>
+  <span class="topbar-pct" id="topPct">0%</span>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Hero -->
+<header class="hero">
+  <p class="hero-eyebrow">✦ Trilha de Aprendizado</p>
+  <h1>Domine o <em>Claude Code</em><br>sem ser desenvolvedor</h1>
+  <p>Um plano de estudos interativo em 5 fases — do zero ao avançado — feito para profissionais que querem construir produtos digitais com agentes de IA.</p>
+  <div class="stats">
+    <div><span class="stat-num">5</span><span class="stat-lbl">Fases</span></div>
+    <div><span class="stat-num" id="totalItems">28</span><span class="stat-lbl">Tópicos</span></div>
+    <div><span class="stat-num" id="doneCount">0</span><span class="stat-lbl">Concluídos</span></div>
   </div>
+</header>
+
+<!-- Timeline -->
+<main class="timeline-wrap" id="timeline">
+  <div class="timeline-line"></div>
+</main>
+
+<!-- Badge -->
+<div class="badge-wrap" id="badgeWrap">
+  <div class="badge-card">
+    <div class="badge-emoji">🏆</div>
+    <div class="badge-title">Trilha Concluída!</div>
+    <div class="badge-sub">Você dominou o Claude Code do zero ao avançado.</div>
+    <div class="badge-tag">✓ Certificado de conclusão</div>
+  </div>
+</div>
+
+<button class="reset-btn" id="resetBtn">↺ Resetar progresso</button>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA — 5 phases, Phase 1 with 8 deep items
+═══════════════════════════════════════════ */
+const PHASES = [
+  {
+    id: 1,
+    title: 'Fundamentos de Tecnologia',
+    subtitle: 'O que você precisa saber antes de começar',
+    icon: '🧠',
+    color: '#14b8a6',
+    rgb: '20,184,166',
+    unlockThreshold: 0, // Phase 1 always open
+    desc: 'Antes de usar qualquer ferramenta de IA, é fundamental entender como a tecnologia funciona por baixo dos panos. Estes 8 conceitos vão construir a base que você precisa para trabalhar com Claude Code com confiança.',
+    items: [
+      {
+        tag: 'conceito-chave',
+        tagColor: '#14b8a6',
+        title: 'O que é Claude Code',
+        detail: 'Claude Code é um agente de IA que opera diretamente no seu terminal. Diferente de uma IA conversacional comum (como o ChatGPT no navegador), ele age no mundo real: lê arquivos do seu computador, escreve e edita código, executa comandos e toma decisões em sequência para concluir tarefas complexas.',
+        concepts: [
+          'Agente ≠ chatbot: o agente age, não apenas responde',
+          'Funciona no terminal, não no navegador',
+          'Lê, escreve e executa — sem você digitar uma linha de código',
+          'Usa o modelo Claude da Anthropic como "cérebro"',
+        ],
+      },
+      {
+        tag: 'por quê aprender',
+        tagColor: '#8b5cf6',
+        title: 'Por que profissionais não técnicos devem aprender',
+        detail: 'Estamos no início de uma mudança de era: pela primeira vez, construir software não exige saber programar. Quem dominar o Claude Code agora terá uma vantagem competitiva real — capacidade de criar produtos digitais, automatizar processos e testar ideias sem depender de equipes de engenharia.',
+        concepts: [
+          'Reduz dependência de desenvolvedores para prototipagem',
+          'Ideias viram MVPs em horas, não meses',
+          'Você controla o que é construído — sem "telefone sem fio" com TI',
+          'Habilidade que diferencia profissionais na era da IA',
+        ],
+      },
+      {
+        tag: 'infraestrutura',
+        tagColor: '#f59e0b',
+        title: 'Como funciona um computador — o básico que importa',
+        detail: 'Para usar Claude Code bem, você precisa entender três conceitos: arquivos (onde os dados vivem), processos (programas em execução) e rede (como computadores se comunicam). O terminal é a interface que conecta você diretamente a esses três elementos, sem intermediários visuais.',
+        concepts: [
+          'Arquivos e pastas formam a estrutura de qualquer projeto',
+          'O terminal dá comandos diretos ao sistema operacional',
+          'Processos são programas rodando em segundo plano',
+          'A rede conecta seu código ao mundo (usuários, bancos de dados, APIs)',
+        ],
+      },
+      {
+        tag: 'ferramenta',
+        tagColor: '#06b6d4',
+        title: 'O terminal / linha de comando na prática',
+        detail: 'O terminal é uma janela de texto onde você digita comandos e o computador executa. Parece intimidador, mas você só precisa de ~10 comandos no dia a dia. Claude Code roda dentro do terminal — então entender o ambiente é essencial. Pense no terminal como o "modo expert" do seu computador.',
+        concepts: [
+          'cd: navegar entre pastas | ls/dir: listar arquivos',
+          'pwd: onde estou agora? | mkdir: criar pasta',
+          'Caminhos absolutos vs. relativos (/ vs ./)',
+          'Claude Code usa o terminal como sua "área de trabalho"',
+        ],
+      },
+      {
+        tag: 'estrutura',
+        tagColor: '#ec4899',
+        title: 'O que é um projeto de software na prática',
+        detail: 'Um projeto de software é uma pasta com arquivos organizados que, juntos, formam um produto digital. Existe uma hierarquia: o arquivo principal chama outros arquivos, que usam bibliotecas externas. Entender esta estrutura é o que permite ao Claude Code navegar e modificar o projeto corretamente.',
+        concepts: [
+          'Raiz do projeto: a pasta "mãe" de tudo',
+          'Tipos de arquivo: .html (visual), .js (lógica), .css (estilo), .json (dados)',
+          'node_modules / package.json: dependências externas',
+          'README.md: o "manual" do projeto — sempre leia primeiro',
+        ],
+      },
+      {
+        tag: 'fundamental',
+        tagColor: '#14b8a6',
+        title: 'O que é código — e por que você não precisa escrever',
+        detail: 'Código é simplesmente instruções escritas em uma linguagem que o computador entende. HTML descreve estrutura, CSS descreve aparência, JavaScript adiciona comportamento. Você não precisa escrever código — mas precisa entender o suficiente para revisar o que o agente produziu e identificar se algo está errado.',
+        concepts: [
+          'HTML: o esqueleto da página (títulos, parágrafos, botões)',
+          'CSS: a aparência (cores, fontes, tamanhos)',
+          'JavaScript: o comportamento (cliques, animações, lógica)',
+          'Python/Node.js: para lógica de servidor, automações e APIs',
+        ],
+      },
+      {
+        tag: 'integração',
+        tagColor: '#f59e0b',
+        title: 'APIs — como os serviços digitais se comunicam',
+        detail: 'API (Application Programming Interface) é a forma como programas diferentes "conversam" entre si. Quando você usa Claude Code para conectar seu produto ao Stripe, ao WhatsApp ou ao Google Sheets, você está usando APIs. É como um garçom: você pede ao garçom (API), ele vai à cozinha (servidor) e traz o resultado.',
+        concepts: [
+          'API Key: sua "senha de acesso" a um serviço externo',
+          'Request/Response: pedido e resposta entre sistemas',
+          'REST: o padrão mais comum de API na web',
+          'Webhook: notificação automática quando algo acontece',
+        ],
+      },
+      {
+        tag: 'ia & agentes',
+        tagColor: '#8b5cf6',
+        title: 'Como a IA gera código: o loop do agente',
+        detail: 'Claude Code funciona em ciclos: (1) recebe sua instrução, (2) analisa o contexto atual do projeto, (3) decide que ferramenta usar (ler arquivo, escrever código, rodar comando), (4) executa, (5) analisa o resultado e repete. Entender este loop ajuda você a dar instruções melhores e identificar onde o agente travou.',
+        concepts: [
+          'Perceber → Planejar → Agir → Observar resultado → Repetir',
+          'O agente usa "tools": leitura de arquivo, escrita, execução de terminal',
+          'Contexto é tudo: quanto mais informação, melhor a decisão',
+          'Erro não é falha — é parte normal do ciclo de desenvolvimento',
+        ],
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: 'Primeiros Passos',
+    subtitle: 'Configuração e primeiros comandos',
+    icon: '🚀',
+    color: '#8b5cf6',
+    rgb: '139,92,246',
+    unlockThreshold: 50, // Unlocks when Phase 1 ≥ 50%
+    desc: 'Instale e configure o ambiente, execute seu primeiro comando real e entenda como o agente processa contexto — incluindo o poderoso arquivo CLAUDE.md.',
+    items: [
+      {
+        tag: 'setup',
+        tagColor: '#8b5cf6',
+        title: 'Instalação e configuração',
+        detail: 'Node.js, npm, o CLI do Claude Code e sua chave de API — passo a passo sem jargão técnico. Em menos de 15 minutos você terá o ambiente pronto.',
+        concepts: [
+          'node --version: verificar se Node.js está instalado',
+          'npm install -g @anthropic-ai/claude-code: instalar o CLI',
+          'Chave de API: gerada em console.anthropic.com',
+          'claude: o comando que inicia o agente',
+        ],
+      },
+      {
+        tag: 'prática',
+        tagColor: '#06b6d4',
+        title: 'Primeiro comando no Claude Code',
+        detail: 'Iniciar uma sessão e fazer sua primeira solicitação em linguagem natural. O "Olá, mundo" do agente — crie um arquivo HTML simples e veja o agente escrever código por você.',
+        concepts: [
+          'claude: inicia sessão interativa',
+          'Fale em português — o agente entende',
+          'Seja específico: "Crie um arquivo index.html com um título e um parágrafo"',
+          'Observe o loop: o agente pensa, age e confirma',
+        ],
+      },
+      {
+        tag: 'conceito',
+        tagColor: '#f59e0b',
+        title: 'Entendendo o contexto e a janela de contexto',
+        detail: 'A "memória de curto prazo" do agente durante uma sessão. Tudo que você já disse nessa sessão fica no contexto. Quando ele enche, o agente começa a esquecer informações antigas — por isso o /clear existe.',
+        concepts: [
+          'Contexto = tudo que foi trocado na sessão atual',
+          'Janela de contexto: limite de "memória" por sessão (~200k tokens)',
+          'Tokens: unidade de medida do contexto (≈ ¾ de uma palavra)',
+          '/clear: limpa o contexto e começa do zero',
+        ],
+      },
+      {
+        tag: 'arquivo-chave',
+        tagColor: '#ec4899',
+        title: 'O arquivo CLAUDE.md — seu briefing para o agente',
+        detail: 'Documento que vive na raiz do projeto e orienta o comportamento do agente: regras do projeto, tom de comunicação, restrições e objetivos. É o primeiro arquivo que o Claude Code lê ao iniciar.',
+        concepts: [
+          'Deve conter: objetivo do projeto, stack tecnológica, regras de estilo',
+          'Adicione: "Sempre confirme antes de deletar arquivos"',
+          'Funciona como um manual de integração para o agente',
+          'Quanto mais específico, mais consistentes serão os resultados',
+        ],
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: 'Trabalhando com Projetos',
+    subtitle: 'Criando, planejando e executando',
+    icon: '⚙️',
+    color: '#f59e0b',
+    rgb: '245,158,11',
+    unlockThreshold: 50,
+    desc: 'Estruture projetos reais, aprenda a escrever PRDs eficazes, use o Plan Mode para revisar antes de executar e mantenha o foco com o comando /clear.',
+    items: [
+      {
+        tag: 'estrutura',
+        tagColor: '#f59e0b',
+        title: 'Criando e navegando em projetos',
+        detail: 'Estrutura de diretórios, como o agente "enxerga" o projeto e como manter tudo organizado desde o início — convenções que evitam caos.',
+        concepts: [
+          'Crie sempre uma pasta dedicada por projeto',
+          'src/: código-fonte | public/: arquivos estáticos | docs/: documentação',
+          'O agente usa a estrutura para entender o escopo do projeto',
+          'Nomeie arquivos de forma descritiva: auth-service.js, não file1.js',
+        ],
+      },
+      {
+        tag: 'planejamento',
+        tagColor: '#8b5cf6',
+        title: 'PRD: como descrever o que você quer construir',
+        detail: 'Product Requirements Document — a linguagem que transforma intenção vaga em ação precisa. Um bom PRD é a diferença entre um agente perdido e um agente focado.',
+        concepts: [
+          'Descreva: o problema, quem usa, o que deve fazer e o que não deve',
+          'Inclua exemplos concretos de uso (user stories)',
+          'Defina o que é sucesso: "Usuário consegue se cadastrar em < 30s"',
+          'Evite ambiguidades: "rápido" não é requisito, "< 2s" é',
+        ],
+      },
+      {
+        tag: 'controle',
+        tagColor: '#14b8a6',
+        title: 'Plan Mode: planejar antes de executar',
+        detail: 'Modo que exibe o plano completo antes de qualquer alteração ao código. Revise, ajuste e só então aprove. Essencial para tarefas que afetam muitos arquivos.',
+        concepts: [
+          'Ative com: shift+tab no início da sessão',
+          'O agente lista cada passo antes de executar',
+          'Você pode rejeitar etapas ou pedir ajustes no plano',
+          'Use sempre para refatorações e mudanças estruturais grandes',
+        ],
+      },
+      {
+        tag: 'manutenção',
+        tagColor: '#ec4899',
+        title: 'Uso do /clear para resetar contexto',
+        detail: 'Quando e por que limpar o contexto para evitar que o agente "se perca" em sessões longas ou misture informações de tarefas diferentes.',
+        concepts: [
+          'Use /clear ao trocar de tarefa dentro do mesmo projeto',
+          'Se o agente começar a dar respostas "confusas", limpe o contexto',
+          'Após /clear: resuma o estado atual do projeto em 2-3 frases',
+          'Sessões curtas e focadas produzem resultados melhores',
+        ],
+      },
+    ],
+  },
+  {
+    id: 4,
+    title: 'Fluxo Profissional',
+    subtitle: 'Git, revisão e boas práticas',
+    icon: '💼',
+    color: '#06b6d4',
+    rgb: '6,182,212',
+    unlockThreshold: 50,
+    desc: 'Adote um fluxo de trabalho profissional com Git e GitHub, organize seu progresso em milestones, saiba revisar erros do agente e escreva prompts cada vez mais eficazes.',
+    items: [
+      {
+        tag: 'versionamento',
+        tagColor: '#06b6d4',
+        title: 'Git e GitHub: salvar e versionar seu trabalho',
+        detail: 'Git é o sistema que registra cada mudança no seu projeto. GitHub é a nuvem onde você guarda e compartilha esse histórico. Juntos, eles são o "Ctrl+Z profissional" — você pode voltar a qualquer ponto da história do projeto.',
+        concepts: [
+          'git init: inicializa o controle de versão numa pasta',
+          'git add + git commit: "fotografa" o estado atual do projeto',
+          'git push: envia para o GitHub (backup na nuvem)',
+          'git checkout: volta a uma versão anterior se algo quebrar',
+        ],
+      },
+      {
+        tag: 'organização',
+        tagColor: '#14b8a6',
+        title: 'Milestones e commits organizados',
+        detail: 'Milestones são marcos do projeto (v1.0, login pronto, MVP). Commits são os "saves" do jogo. Uma boa mensagem de commit descreve o que mudou e por quê — não "fix bug", mas "corrige validação de e-mail no cadastro".',
+        concepts: [
+          'Commit após cada funcionalidade concluída, não ao final do dia',
+          'Mensagem padrão: "feat: adiciona tela de login"',
+          'Branches: versões paralelas para experimentar sem quebrar o principal',
+          'Pull Request: revisão formal antes de juntar ao código principal',
+        ],
+      },
+      {
+        tag: 'qualidade',
+        tagColor: '#f59e0b',
+        title: 'Revisando e corrigindo erros do agente',
+        detail: 'O agente erra — e isso é normal. O segredo é identificar rapidamente o desvio, comunicar o problema com precisão e guiar o agente de volta ao caminho certo sem refazer tudo do zero.',
+        concepts: [
+          'Leia o output do agente: ele explica o que fez e por quê',
+          'Se algo quebrou: git diff para ver exatamente o que mudou',
+          'Feedback preciso: "O botão de envio some após o clique" > "não funciona"',
+          'Se o agente travar: /clear + descreva o estado atual + recomece a tarefa',
+        ],
+      },
+      {
+        tag: 'prompting',
+        tagColor: '#8b5cf6',
+        title: 'Boas práticas de prompt para Claude Code',
+        detail: 'Prompts eficazes têm contexto, objetivo claro, restrições e formato esperado. A diferença entre "faça um site" e "crie uma landing page em HTML/CSS com seção hero, 3 features e CTA — sem JavaScript, deve carregar em < 1s" é a diferença entre um rascunho e um produto.',
+        concepts: [
+          'Contexto primeiro: "Este projeto é um SaaS de gestão de freelancers"',
+          'Seja específico sobre tecnologia: "Use Tailwind, não CSS puro"',
+          'Defina restrições: "Não altere o arquivo auth.js"',
+          'Peça revisão: "Antes de escrever, explique sua abordagem"',
+        ],
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: 'Nível Avançado',
+    subtitle: 'Multi-agentes, MCP e deploy',
+    icon: '✨',
+    color: '#ec4899',
+    rgb: '236,72,153',
+    unlockThreshold: 50,
+    desc: 'Explore o topo da hierarquia: sub-agentes especializados, orquestração de múltiplos agentes, integração com APIs externas via MCP e como colocar seu produto no ar.',
+    items: [
+      {
+        tag: 'avançado',
+        tagColor: '#ec4899',
+        title: 'Sub-agentes e Skills',
+        detail: 'Sub-agentes são agentes especializados invocados dentro de uma tarefa maior — como contratar um especialista para uma subtarefa específica. Skills são comportamentos pré-definidos que podem ser reutilizados em diferentes projetos.',
+        concepts: [
+          'Um agente principal pode chamar sub-agentes para tarefas específicas',
+          'Skills: comportamentos salvos que o agente executa sob demanda',
+          'Exemplo: skill de "revisão de segurança" antes de cada deploy',
+          'Reduz erros ao separar responsabilidades por especialidade',
+        ],
+      },
+      {
+        tag: 'orquestração',
+        tagColor: '#8b5cf6',
+        title: 'Orquestração de múltiplos agentes',
+        detail: 'Para projetos complexos, múltiplos agentes trabalham em paralelo: um pesquisa, outro escreve, outro revisa. O agente orquestrador coordena o trabalho, como um gerente de projeto automatizado.',
+        concepts: [
+          'Agente orquestrador: coordena e delega para sub-agentes',
+          'Execução paralela: múltiplas tarefas ao mesmo tempo',
+          'Comunicação entre agentes via arquivos ou estruturas de dados',
+          'Reduz o tempo de projetos grandes em ordens de magnitude',
+        ],
+      },
+      {
+        tag: 'integração',
+        tagColor: '#f59e0b',
+        title: 'Conectando Claude Code a APIs externas (MCP)',
+        detail: 'MCP (Model Context Protocol) é o padrão que permite ao Claude Code falar com ferramentas externas: Slack, Notion, bancos de dados, GitHub, Stripe e mais. É o que transforma o agente de "criador de código" em "automatizador de processos de negócio".',
+        concepts: [
+          'MCP server: ponte entre Claude Code e serviços externos',
+          'Instalar: configuração em .claude/settings.json',
+          'Exemplos: MCP do Slack, GitHub, PostgreSQL, Figma',
+          'Com MCP, o agente pode criar issues, enviar mensagens, ler dados reais',
+        ],
+      },
+      {
+        tag: 'entrega',
+        tagColor: '#14b8a6',
+        title: 'Deploy do seu produto gerado pelo agente',
+        detail: 'Deploy é o ato de publicar seu produto para que outros possam acessar. Plataformas modernas como Vercel, Railway e Netlify permitem deploy com um comando — sem precisar de um DevOps.',
+        concepts: [
+          'Vercel: ideal para sites e apps frontend (Next.js, HTML)',
+          'Railway: para backends, bancos de dados e APIs',
+          'Netlify: para sites estáticos com formulários e funções simples',
+          'Claude Code pode configurar e executar o deploy por você',
+        ],
+      },
+    ],
+  },
+];
+
+/* ═══════════════════════════════════════════
+   STATE & PERSISTENCE
+═══════════════════════════════════════════ */
+const SK = 'cc_study_v3';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(SK)) || {}; }
+  catch { return {}; }
+}
+function saveState(s) { localStorage.setItem(SK, JSON.stringify(s)); }
+
+let state = loadState();
+
+function key(pid, idx) { return `${pid}_${idx}`; }
+
+function phaseProgress(phase) {
+  const total = phase.items.length;
+  const done  = phase.items.filter((_, i) => state[key(phase.id, i)]).length;
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+
+function totalProgress() {
+  const total = PHASES.reduce((a, p) => a + p.items.length, 0);
+  const done  = Object.values(state).filter(Boolean).length;
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+
+/**
+ * Phase states:
+ *   locked    — previous phase not yet at threshold
+ *   available — unlocked, 0 items done
+ *   partial   — some items done
+ *   completed — all items done
+ *
+ * Unlock rule: Phase N unlocks when Phase N-1 reaches its unlockThreshold %.
+ */
+function phaseState(idx) {
+  if (idx === 0) {
+    const { pct } = phaseProgress(PHASES[0]);
+    if (pct === 100) return 'completed';
+    if (pct > 0)     return 'partial';
+    return 'available';
+  }
+  const prev    = PHASES[idx - 1];
+  const threshold = PHASES[idx].unlockThreshold;
+  const { pct: prevPct } = phaseProgress(prev);
+  if (prevPct < threshold) return 'locked';
+  const { pct: curPct } = phaseProgress(PHASES[idx]);
+  if (curPct === 100) return 'completed';
+  if (curPct > 0)     return 'partial';
+  return 'available';
+}
+
+/* ═══════════════════════════════════════════
+   SVG HELPERS
+═══════════════════════════════════════════ */
+function svgCheck() {
+  return `<svg class="cl-check" width="11" height="9" viewBox="0 0 11 9" fill="none">
+    <path d="M1 4L4 7.5L10 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function svgChevron() {
+  return `<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 12 15 18 9"/>
+  </svg>`;
+}
+function svgLockSm() {
+  return `<svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <rect x="1" y="4.5" width="7" height="6" rx="1.2"/>
+    <path d="M2.5 4.5V3a2 2 0 014 0v1.5"/>
+  </svg>`;
+}
+function svgStar() {
+  return `<svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor">
+    <path d="M4.5 0l1.1 3.4H9L6.2 5.5 7.3 9 4.5 6.8 1.7 9l1.1-3.5L0 3.4h3.4z"/>
+  </svg>`;
+}
+function svgNodeCheck() {
+  return `<svg width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+    <path d="M1 4L4 7.5L10 1"/>
+  </svg>`;
+}
+
+/* ═══════════════════════════════════════════
+   BUILD HTML FRAGMENTS
+═══════════════════════════════════════════ */
+function pillHTML(st, phase) {
+  if (st === 'locked')    return `<span class="status-pill pill-locked">${svgLockSm()} Bloqueada</span>`;
+  if (st === 'completed') return `<span class="status-pill pill-completed">${svgStar()} Concluída</span>`;
+  if (st === 'partial')   return `<span class="status-pill pill-partial">Em progresso</span>`;
+  return `<span class="status-pill pill-available">Disponível</span>`;
+}
+
+function nodeHTML(st) {
+  if (st === 'completed') return svgNodeCheck();
+  if (st === 'locked')    return svgLockSm();
+  return `<span style="font-size:9px;font-weight:700;font-family:'DM Mono',monospace">▶</span>`;
+}
+
+function unlockHintHTML(phase, prevPhase) {
+  const { pct: prevPct } = phaseProgress(prevPhase);
+  const needed = phase.unlockThreshold;
+  return `<div class="unlock-hint">
+    <span class="unlock-hint-icon">🔒</span>
+    <span>Complete <strong>${needed}% da Fase ${prevPhase.id}</strong> para desbloquear esta fase.
+    Progresso atual: <strong>${prevPct}%</strong></span>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — pure HTML builder, no listeners
+═══════════════════════════════════════════ */
+const timeline = document.getElementById('timeline');
+
+function cardHTML(phase, phaseIdx) {
+  const st = phaseState(phaseIdx);
+  const { done, total, pct } = phaseProgress(phase);
+  const isLocked = st === 'locked';
+
+  const itemsHTML = phase.items.map((item, i) => {
+    const checked    = !!state[key(phase.id, i)];
+    const lockedCls  = isLocked ? ' locked-item' : '';
+    const checkedCls = checked  ? ' done'        : '';
+    const tagStyle   = `background:rgba(${hexToRgb(item.tagColor)},.13);color:${item.tagColor};`;
+    const conceptsHTML = item.concepts
+      ? `<ul class="cl-concepts">${item.concepts.map(c => `<li>${c}</li>`).join('')}</ul>`
+      : '';
+    return `<li class="cl-item${checkedCls}${lockedCls}" data-phase="${phase.id}" data-idx="${i}">
+      <div class="cl-box">${svgCheck()}</div>
+      <div class="cl-text">
+        ${item.tag ? `<span class="cl-tag" style="${tagStyle}">${item.tag}</span>` : ''}
+        <div class="cl-title">${item.title}</div>
+        <div class="cl-detail">${item.detail}${conceptsHTML}</div>
+      </div>
+    </li>`;
+  }).join('');
+
+  const hintHTML = isLocked && phaseIdx > 0
+    ? unlockHintHTML(phase, PHASES[phaseIdx - 1]) : '';
+
+  return `<div class="phase-card" data-id="${phase.id}" data-idx="${phaseIdx}" data-state="${st}"
+               style="--pc:${phase.color};--pc-rgb:${phase.rgb}">
+    <div class="phase-node">${nodeHTML(st)}</div>
+    <div class="phase-box">
+      <div class="phase-hd" role="button" aria-expanded="false" tabindex="0">
+        <div class="phase-icon-wrap">${phase.icon}</div>
+        <div class="phase-info">
+          <div class="phase-num">Fase ${phase.id} · ${phase.items.length} tópicos</div>
+          <div class="phase-title">${phase.title}</div>
+          <div class="phase-sub">${phase.subtitle}</div>
+        </div>
+        <div class="phase-right">
+          <div class="mini-prog">
+            <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+            <span class="mini-lbl">${done}/${total}</span>
+          </div>
+          ${pillHTML(st, phase)}
+          ${svgChevron()}
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-body-inner">
+          <p class="phase-desc">${phase.desc}</p>
+          ${hintHTML}
+          <ul class="checklist">${itemsHTML}</ul>
+          <div class="phase-prog">
+            <div class="phase-prog-track">
+              <div class="phase-prog-fill" style="width:${pct}%"></div>
+            </div>
+            <span class="phase-prog-lbl">${pct}% concluído</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER ALL — preserves which cards are open
+═══════════════════════════════════════════ */
+function renderAll(openSet = new Set(), animate = true) {
+  // Detect unlocked phases (to show toast after re-render)
+  const prevStateMap = {};
+  timeline.querySelectorAll('.phase-card').forEach(c => {
+    prevStateMap[c.dataset.idx] = c.dataset.state;
+  });
+
+  // Build new HTML
+  const html = PHASES.map((phase, idx) => cardHTML(phase, idx)).join('');
+  timeline.innerHTML = '<div class="timeline-line"></div>' + html;
+
+  // Restore open state & show vis
+  timeline.querySelectorAll('.phase-card').forEach((card, i) => {
+    const idx = card.dataset.idx;
+    if (openSet.has(idx)) {
+      card.classList.add('open');
+      card.querySelector('.phase-hd').setAttribute('aria-expanded', 'true');
+    }
+    if (animate) {
+      setTimeout(() => card.classList.add('vis'), i * 80);
+    } else {
+      card.classList.add('vis');
+    }
+
+    // Toast for newly-unlocked phases
+    if (prevStateMap[idx] === 'locked' && card.dataset.state !== 'locked') {
+      const phase = PHASES[+idx];
+      showToast(`🔓 Fase ${phase.id} — ${phase.title} desbloqueada!`);
+      card.querySelector('.phase-box').style.animation = 'unlockPop .45s ease';
+    }
+  });
+
+  updateTopBar();
+  updateStats();
+  updateBadge();
+}
+
+/* helper: which accordion indices are currently open */
+function openIndices() {
+  const s = new Set();
+  timeline.querySelectorAll('.phase-card.open').forEach(c => s.add(c.dataset.idx));
+  return s;
+}
+
+/* ═══════════════════════════════════════════
+   SINGLE EVENT DELEGATION on timeline
+   — handles both accordion toggles AND checkbox clicks
+═══════════════════════════════════════════ */
+timeline.addEventListener('click', function (e) {
+
+  /* ── 1. Checkbox item click ── */
+  const li = e.target.closest('.cl-item');
+  if (li) {
+    const card = li.closest('.phase-card');
+    // Locked phase → ignore checkbox clicks
+    if (card.dataset.state === 'locked') return;
+
+    const pid     = +li.dataset.phase;
+    const itemIdx = +li.dataset.idx;
+    const k       = key(pid, itemIdx);
+    state[k]      = !state[k];
+    saveState(state);
+
+    // Re-render everything, keeping accordions open
+    renderAll(openIndices(), false);
+    return; // don't fall through to accordion handler
+  }
+
+  /* ── 2. Accordion header click ── */
+  const hd = e.target.closest('.phase-hd');
+  if (hd) {
+    const card   = hd.closest('.phase-card');
+    const isOpen = card.classList.toggle('open');
+    hd.setAttribute('aria-expanded', String(isOpen));
+  }
+});
+
+/* keyboard support for accordion */
+timeline.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const hd = e.target.closest('.phase-hd');
+  if (hd) { e.preventDefault(); hd.click(); }
+});
+
+/* ═══════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════ */
+function updateTopBar() {
+  const { pct } = totalProgress();
+  document.getElementById('topFill').style.width = pct + '%';
+  document.getElementById('topPct').textContent  = pct + '%';
+}
+
+function updateStats() {
+  const { done, total } = totalProgress();
+  document.getElementById('totalItems').textContent = total;
+  document.getElementById('doneCount').textContent  = done;
+}
+
+function updateBadge() {
+  const { pct } = totalProgress();
+  document.getElementById('badgeWrap').classList.toggle('show', pct === 100);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3), 16);
+  const g = parseInt(hex.slice(3,5), 16);
+  const b = parseInt(hex.slice(5,7), 16);
+  return `${r},${g},${b}`;
+}
+
+/* ═══════════════════════════════════════════
+   INTERSECTION OBSERVER
+═══════════════════════════════════════════ */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: .1 });
+
+/* ═══════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════ */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Resetar todo o progresso? Esta ação não pode ser desfeita.')) return;
+  state = {};
+  saveState(state);
+  renderAll();
+  timeline.querySelectorAll('.phase-card').forEach(c => obs.observe(c));
+});
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+renderAll();
+timeline.querySelectorAll('.phase-card').forEach(c => obs.observe(c));
+</script>
 </body>
 </html>
